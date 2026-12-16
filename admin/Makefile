@@ -2,7 +2,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help setup keys seal preview fpr reset backup \
+.PHONY: help setup keys seal preview fpr reset backup page read \
         deaddrop-bucket deaddrop-policy deaddrop-student deaddrop-audit deaddrop-teardown
 
 help: ## Show this help
@@ -28,6 +28,12 @@ fpr: ## Print the REAL Guildmaster fingerprint (announce it in class)
 
 reset: ## Remove the sealed scrolls and restore the placeholders (keeps the keys)
 	@bash guild.sh reset
+
+page: ## Rebuild scroll/write-to-the-guildmaster.html (done by seal)
+	@bash guild.sh page
+
+read: ## Decrypt a message a student sent the Guildmaster   FILE=<file>
+	@bash guild.sh read "$(FILE)"
 
 backup: ## Passphrase-encrypted backup of the admin keyring (admin/guild-keyring-*.tar.gpg)
 	@bash guild.sh backup

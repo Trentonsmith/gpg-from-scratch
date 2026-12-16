@@ -101,6 +101,15 @@ make verify-scroll ANSWER=<the word from the REAL scroll>
 
 Fell for the impostor? `make verify-scroll` will tell you, and how to undo it (`gpg --delete-keys <impostor fingerprint>`, then re-import).
 
+## 6.5 Bonus: write back to the Guildmaster ✉️
+
+The Guildmaster left an inbox: [`scroll/write-to-the-guildmaster.html`](../scroll/write-to-the-guildmaster.html), the field kit page with the **real** Guildmaster key baked in.
+
+1. Open it in your browser. Before typing anything, compare the fingerprint it shows with the one your instructor announced. (What if someone had swapped the key inside the page? You'd catch it right here.)
+2. Tell the Guildmaster how you spotted the impostor, encrypt, and email or paste it to your instructor.
+
+Only the Guildmaster's private key can read it. Your instructor opens it with `make read FILE=...` in `admin/`.
+
 <details><summary>🤔 Think about it</summary>
 
 * In rune mode the passphrase is literally sitting in `guild.conf`. Did you notice? What does that tell you about "secrets" kept in a public repo?

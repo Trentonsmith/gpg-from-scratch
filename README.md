@@ -13,9 +13,9 @@ You'll use [GnuPG](https://gnupg.org) (`gpg`), the free, open-source implementat
 | [1. Forge your key](quests/1-forge.md) | 🔨 Keysmith | key pairs, subkeys, fingerprints, passphrases, expiry |
 | [2. Insure it](quests/2-insure.md) | 🛟 Insured | revocation certificates, backups, restore drill |
 | [3. The handshake](quests/3-handshake.md) | 🤝 Trusted Hands | exporting/importing keys, **verifying fingerprints**, local signatures |
-| [4. Secret courier](quests/4-courier.md) | 📨 Secret Courier | encrypt + sign messages and files, decrypt + verify |
+| [4. Secret courier](quests/4-courier.md) | 📨 Secret Courier | encrypt + sign messages and files, decrypt + verify, the browser field kit |
 | [5. The notary](quests/5-notary.md) | 🖋️ Notary | detached and clear signatures, tamper detection, signed Git commits |
-| [6. The Guildmaster's scroll](quests/6-scroll.md) | 📜 Scroll Breaker | spotting an impostor key, decrypting the admin's message |
+| [6. The Guildmaster's scroll](quests/6-scroll.md) | 📜 Scroll Breaker | spotting an impostor key, decrypting the admin's message, writing back to them |
 | [7. The S3 Dead Drop](quests/7-deaddrop.md) *(optional)* | | sharing secrets through storage everyone can read (AWS S3) |
 | [Side quests](quests/side-quests.md) | | Git signing on GitHub, keyservers, hardware keys, verifying downloads |
 
@@ -34,6 +34,8 @@ flowchart LR
     fp{{"🔎 fingerprint check, out loud or in person<br/>the step that stops impostors"}} -.-> pk
     fp -.-> ppk
 ```
+
+🧰 **No GnuPG handy?** [`web/encrypt.html`](web/encrypt.html) is a one-file web page that encrypts a message to any public key right in your browser and opens a pre-filled email with the result. No server and no install: just open the file. See [`web/README.md`](web/README.md).
 
 **Two rules to remember all day:** *encrypt with their public key, sign with your private key*, and *a name on a key means nothing until you've checked the fingerprint*. More in [`docs/CONCEPTS.md`](docs/CONCEPTS.md); every command is on one page in [`docs/CHEATSHEET.md`](docs/CHEATSHEET.md).
 
@@ -151,8 +153,9 @@ See [`docs/INSTRUCTOR.md`](docs/INSTRUCTOR.md). The short version: `cd admin && 
 guild.conf            the Guild's PUBLIC settings: Guildmaster fingerprint, runes (filled in by the admin)
 Makefile              student commands (make help)
 quests/               the quests, one page each
-scroll/               the Guildmaster's keys and sealed scrolls (🚧 placeholder until the admin seals them)
+scroll/               the Guildmaster's keys, sealed scrolls and reply page (🚧 placeholder until the admin seals them)
 scripts/              setup, checks, badges, S3 dead drop helper
+web/                  the field kit: encrypt.html, a single-file browser encryption page (+ its source and build script)
 out/                  your scratch folder for exported keys and messages (git-ignored)
 admin/                instructor console: Guild keys, sealing the scroll, S3 dead drop setup
 docs/                 concepts, cheat sheet, instructor guide

@@ -6,6 +6,8 @@
 #   guild.sh fpr       print the real Guildmaster fingerprint (read it aloud / put it on a slide)
 #   guild.sh reset     put the placeholders back (deletes the sealed scrolls, keeps the keys)
 #   guild.sh backup    passphrase-encrypted tarball of the admin keyring
+#   guild.sh page      (re)build scroll/write-to-the-guildmaster.html (browser page with the real key baked in)
+#   guild.sh read FILE decrypt a message students sent the Guildmaster
 #
 # All admin keys live in admin/.guild-gnupg (git-ignored), never in your personal ~/.gnupg.
 set -euo pipefail
@@ -149,8 +151,20 @@ Two sealed scrolls arrived. Both claim to be from **The Guildmaster**. Only one 
 
 Sealed on $(date +%Y-%m-%d) in **$MODE** mode. Instructions: [Quest 6](../quests/6-scroll.md).
 EOF
+  cmd_page
   say "✅ Sealed. Real scroll: scroll/$rf (answer: $answer)   Decoy: scroll/$df (answer: $decoy)"
   say "➡️  Check it: make preview     Then commit + push: git add -A ../scroll ../guild.conf ../README.md && git commit -m 'Seal the scroll'"
+}
+
+cmd_page() {
+  [ -n "$(role real)" ] || die "No Guild keys yet. Run: make keys"
+  gpgg --armor --export "$(role real)" >"$GH/real.pub.asc"
+  bash "$ROOT/web/build.sh" --key "$GH/real.pub.asc" --out "$SCROLLS/write-to-the-guildmaster.html" --title "Write to the Guildmaster"
+}
+
+cmd_read() {
+  [ -n "${1:-}" ] && [ -f "$1" ] || die "Usage: make read FILE=<message a student sent>"
+  gpgg --decrypt "$1"
 }
 
 cmd_preview() {
@@ -168,7 +182,7 @@ cmd_preview() {
 }
 
 cmd_reset() {
-  find "$SCROLLS" -maxdepth 1 -name 'scroll-*.asc' -delete
+  find "$SCROLLS" -maxdepth 1 \( -name 'scroll-*.asc' -o -name 'write-to-the-guildmaster.html' \) -delete
   cat >"$SCROLLS/README.md" <<'EOF'
 # 📜 The Guildmaster's scrolls
 
@@ -177,6 +191,7 @@ cmd_reset() {
 >
 > * `guildmaster-keys.asc`: public keys claiming to be the Guildmaster
 > * `scroll-a.asc` and `scroll-b.asc`: two sealed scrolls. Only one is genuine.
+> * `write-to-the-guildmaster.html`: a browser page for sending the Guildmaster an encrypted reply
 >
 > Admins: see [docs/INSTRUCTOR.md](../docs/INSTRUCTOR.md) (`cd admin && make keys seal`).
 EOF
@@ -199,5 +214,7 @@ case "${1:-}" in
   fpr) [ -n "$(role real)" ] || die "No keys yet"; pretty "$(role real)" ;;
   reset) cmd_reset ;;
   backup) cmd_backup ;;
-  *) die "usage: guild.sh keys|seal|preview|fpr|reset|backup" ;;
+  page) cmd_page ;;
+  read) cmd_read "${2:-}" ;;
+  *) die "usage: guild.sh keys|seal|preview|fpr|reset|backup|page|read FILE" ;;
 esac

@@ -77,6 +77,25 @@ gpg --output photo.jpg --decrypt out/photo.jpg.gpg
 
 > 💡 Bonus: `gpg --symmetric file` encrypts with a **passphrase** instead of a key. Handy for yourself, but then you have to share the passphrase somehow, which is the exact problem public keys solve.
 
+## 4.6 The field kit: no gpg required 🧰
+
+Not everyone you want to hear from has GnuPG installed. The Guild's field kit is a **single web page** that encrypts in the browser: [`web/encrypt.html`](../web/encrypt.html).
+
+```bash
+make field-kit        # opens web/encrypt.html in your browser (or just double-click the file)
+```
+
+Try it with your partner:
+
+1. Your partner opens the page and pastes **your** public key (`out/<you>.pub.asc`, or click *load a file*).
+2. The page shows your fingerprint. They check it against what you read them in Quest 3. **Same habit, different tool.**
+3. They type a message, click **Encrypt**, then **Open in my email app** (or Gmail / Outlook) to send it to you. Or **Copy** and paste it anywhere.
+4. You save what arrives as `out/from-browser.asc` and run `gpg --decrypt out/from-browser.asc`.
+
+Look at the end of the gpg output: **no signature line**. The page can only encrypt, so you can read the message, but you can't prove who sent it. That's why it doesn't count for the badge below. (Think: why can't a web page sign for you, unless you paste your *private* key into it? Never do that.)
+
+> 💡 The page has no network access at all (open your browser's dev tools and look at its Content-Security-Policy). It's one file you can email, put on a USB stick, or host anywhere. See [`web/README.md`](../web/README.md).
+
 ## 🏁 Check
 
 Point the check at the encrypted message your partner sent you:

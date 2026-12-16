@@ -16,6 +16,7 @@ make keys             # creates the REAL Guildmaster key + an IMPOSTOR key with 
 $EDITOR scroll.txt    # your message to the class (keep {{ANSWER}} in it). decoy.txt is the impostor's
 make seal             # encrypts + signs both scrolls → scroll/scroll-a.asc, scroll/scroll-b.asc (random which is real)
                       # fills in guild.conf (fingerprints, runes, answer hashes) and the README's finish line
+                      # also builds scroll/write-to-the-guildmaster.html (browser page with the real key baked in)
 make preview          # decrypts both, so you can see what students will see
 cd .. && git add -A scroll guild.conf README.md && git commit -m "Seal the Guildmaster's scroll" && git push
 ```
@@ -37,6 +38,14 @@ cd .. && git add -A scroll guild.conf README.md && git commit -m "Seal the Guild
 * `make seal` again: new runes, new answers, re-randomized a/b. Students must `git pull`.
 * `make reset`: back to placeholders (keeps the keys).
 * Fixed answers: set `ANSWER=` / `DECOY_ANSWER=` in `admin/.env`.
+
+### Reading replies (Quest 6.5)
+
+Students send you messages encrypted in `scroll/write-to-the-guildmaster.html`. Save one to a file, then `make read FILE=reply.asc`. It's a nice debrief: read a few out (with permission).
+
+### The browser field kit
+
+`web/encrypt.html` is one self-contained file (OpenPGP.js inlined, no network access). Students can double-click it; nothing to host. To publish it, turn on GitHub Pages for the repo, or copy the single file to any static host. Bake in any key with `web/build.sh --key <file.asc> --out <page.html>`. Background, and how it differs from the old meerkat page: [`web/README.md`](../web/README.md).
 
 ### Protect the Guild keys
 
