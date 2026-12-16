@@ -28,9 +28,16 @@ forge)
         say "✅ Primary key: RSA-$bits" ;;
     *)  say "✅ Primary key: algorithm $algo, $bits bits" ;;
   esac
-  gpg --with-colons --list-secret-keys "$MY" | awk -F: '/^ssb/ && $12 ~ /e/ && $2 !~ /[reid]/ {ok=1} END{exit !ok}' ||
-    die "Your key has no encryption subkey, so nobody can encrypt to you. Add one: gpg --quick-add-key $MY cv25519 encr 1y"
-  say "✅ Encryption subkey present"
+  # The subkey gpg encrypts to is the NEWEST valid encryption subkey. It must be post-quantum (Kyber = algo 8).
+  enc="$(gpg --with-colons --list-secret-keys "$MY" |
+    awk -F: '/^ssb/ && $12 ~ /e/ && $2 !~ /[reid]/ { if ($6 >= best) { best=$6; algo=$4; name=$17 } } END { if (algo) print algo, name }')"
+  [ -n "$enc" ] || die "Your key has no encryption subkey, so nobody can encrypt to you. Add a post-quantum one:
+   gpg --quick-add-key $MY ky768_cv25519 encr 2y"
+  if [ "${enc%% *}" != 8 ]; then
+    die "Your encryption subkey is classic (${enc#* }), not post-quantum. Add a Kyber one (gpg uses the newest):
+   gpg --quick-add-key $MY ky768_cv25519 encr 2y"
+  fi
+  say "✅ Post-quantum encryption subkey: ${enc#* } (ML-KEM-768 + X25519)"
   if [ -z "$expires" ]; then
     warn "Your key never expires. An expiry date is a safety net if you lose the key: gpg --quick-set-expire $MY 2y"
   else
@@ -93,6 +100,12 @@ courier)
   status="$(gpg --status-fd 1 --decrypt --output /dev/null "$file" 2>/dev/null || true)"
   grep -q 'DECRYPTION_OKAY' <<<"$status" || die "Could not decrypt $file. Was it encrypted to YOUR key (gpg -r $STUDENT_EMAIL)?"
   say "✅ Decrypted with your private key"
+  # ENC_TO <keyid> <pubkey-algo> <len>: algo 8 = Kyber (ML-KEM), i.e. post-quantum
+  if awk '$2=="ENC_TO" && $4==8 {found=1} END {exit !found}' <<<"$status"; then
+    say "✅ It was encrypted to your post-quantum (Kyber) subkey"
+  else
+    die "Decrypted, but it was NOT encrypted with post-quantum Kyber. Is your partner on GnuPG 2.5+, and did they import your CURRENT key (with the ky768 subkey)?"
+  fi
   grep -q 'GOODSIG' <<<"$status" || die "Decrypted, but it is not signed. Ask your partner to re-send with --sign (gpg -se -r ...). Unsigned = you can't know who wrote it."
   signer="$(awk '$2=="VALIDSIG"{print $NF}' <<<"$status")"
   [ "$signer" != "$MY" ] || die "That message is signed by YOU. The point is to receive one from your partner 🙂"

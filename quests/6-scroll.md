@@ -50,7 +50,7 @@ How you open the scrolls depends on how your instructor sealed them (`SEAL_MODE`
 
 <details open><summary><b>🔮 Rune mode</b> (most classes)</summary>
 
-The scrolls are locked with a **passphrase**: your five rune fragments, in order, joined with hyphens.
+The scrolls are locked with a **passphrase**: your five rune fragments, in order, joined with hyphens. Passphrase encryption uses AES-256, which is already considered quantum-safe.
 
 ```bash
 make quest                       # shows your runes
@@ -63,14 +63,14 @@ Missing a rune? Finish the quest that awards it.
 
 <details><summary><b>📮 Roster mode</b></summary>
 
-Your instructor collected everyone's public keys and encrypted the scrolls **to every student's key at once**. No passphrase: your private key opens it.
+Your instructor collected everyone's public keys and encrypted the scrolls **to every student's post-quantum key at once**. No passphrase: your private key opens it.
 
 ```bash
 gpg --decrypt scroll/scroll-a.asc
 gpg --decrypt scroll/scroll-b.asc
 ```
 
-Look at the `encrypted with ... key, ID ...` lines: one per classmate. Not your key? Your instructor needs your `out/<name>.pub.asc`.
+Look at the `encrypted with ky768_cv25519 key, ID ...` lines: one per classmate, all post-quantum. Not your key? Your instructor needs your `out/<name>.pub.asc`.
 </details>
 
 ## 6.4 Read the bottom lines, not just the top
@@ -104,6 +104,8 @@ Fell for the impostor? `make verify-scroll` will tell you, and how to undo it (`
 ## 6.5 Bonus: write back to the Guildmaster ✉️
 
 The Guildmaster left an inbox: [`scroll/write-to-the-guildmaster.html`](../scroll/write-to-the-guildmaster.html), the field kit page with the **real** Guildmaster key baked in.
+
+The Guildmaster's key carries two encryption subkeys: a post-quantum `ky768_cv25519` one (which `gpg` 2.5 uses) and a classic `cv25519` one, kept **only** so this browser page can work. Your reply from the page is therefore classic encryption. Real organizations keep exactly this kind of "transition" key while their tools catch up.
 
 1. Open it in your browser. Before typing anything, compare the fingerprint it shows with the one your instructor announced. (What if someone had swapped the key inside the page? You'd catch it right here.)
 2. Tell the Guildmaster how you spotted the impostor, encrypt, and email or paste it to your instructor.

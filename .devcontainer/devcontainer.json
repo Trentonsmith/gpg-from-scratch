@@ -4,5 +4,5 @@
   "features": {
     "ghcr.io/devcontainers/features/aws-cli:1": {}
   },
-  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y gnupg pinentry-curses make && echo 'export GPG_TTY=$(tty)' >> ~/.bashrc"
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y make pinentry-curses && bash scripts/build-gnupg.sh && echo 'export GPG_TTY=$(tty)' >> ~/.bashrc"
 }

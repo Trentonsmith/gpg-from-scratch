@@ -5,8 +5,10 @@
 ## Your keys
 | Do | Command |
 |---|---|
-| Make a key (interactive) | `gpg --full-generate-key` |
-| Make a key (one line) | `gpg --quick-generate-key "Name <me@x.com>" default default 2y` |
+| Make a **post-quantum** key (the lab's standard) | `gpg --quick-generate-key "Name <me@x.com>" ed25519 cert,sign 2y` then `gpg --quick-add-key <fpr> ky768_cv25519 encr 2y` |
+| PQC shortcut (Brainpool + Kyber) | `gpg --quick-generate-key "Name <me@x.com>" pqc default 2y` |
+| Make a classic key | `gpg --quick-generate-key "Name <me@x.com>" default default 2y` |
+| Is my gpg post-quantum capable? | `gpg --version` lists `Kyber` under *Pubkey* (GnuPG 2.5+) |
 | List your secret keys | `gpg -K --keyid-format=long` |
 | Show your fingerprint | `gpg --fingerprint me@x.com` |
 | Add an email | `gpg --quick-add-uid <fpr> "Name <other@x.com>"` |
@@ -52,6 +54,8 @@
 | `Good signature from "X" [unknown]` + `WARNING: not certified` | untampered, but **you don't know who X really is** ⚠️ |
 | `BAD signature` | the file or signature was changed 🚨 |
 | `No secret key` | not encrypted to any key you have |
+| `encrypted with ky768_cv25519 key` | post-quantum (Kyber + X25519) encryption ⚛️ |
+| `Unusable public key` | often: you're on GnuPG 2.4 and the key's encryption subkey is post-quantum |
 | `There is no assurance this key belongs to the named user` | you're encrypting to an unverified key |
 
 ## The agent

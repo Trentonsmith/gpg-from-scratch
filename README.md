@@ -1,8 +1,10 @@
 # 🛡️ GPG from Scratch: the Cipher Guild
 
-**Goal:** by the end of this session you have **your own OpenPGP key** (and a backup and an emergency revocation certificate for it), you have **swapped encrypted, signed messages with a classmate**, and you have **opened the Guildmaster's sealed scroll**, without getting fooled by the impostor who sent one too.
+**Goal:** by the end of this session you have **your own post-quantum OpenPGP key** (and a backup and an emergency revocation certificate for it), you have **swapped encrypted, signed messages with a classmate**, and you have **opened the Guildmaster's sealed scroll**, without getting fooled by the impostor who sent one too.
 
 You'll use [GnuPG](https://gnupg.org) (`gpg`), the free, open-source implementation of the OpenPGP standard. It's what signs Linux packages, Git commits, and software releases, and it protects journalists' inboxes.
+
+> ⚛️ **Post-quantum from day one.** Every key you make here encrypts with **Kyber / ML-KEM** (NIST FIPS 203), combined with X25519, so messages recorded today stay secret even after quantum computers arrive. That needs **GnuPG 2.5+**. Signatures are still classic Ed25519, because GnuPG has no post-quantum signatures yet. Details and references: [`docs/POST-QUANTUM.md`](docs/POST-QUANTUM.md).
 
 > **The story.** The Cipher Guild is recruiting. To join, you must forge a key, insure it, earn a partner's trust, carry a secret message, notarize an oath, and finally break the Guildmaster's seal. Each quest earns a 🏅 badge and (usually) a 🔮 rune fragment. You'll need all five runes for the final scroll.
 >
@@ -10,7 +12,7 @@ You'll use [GnuPG](https://gnupg.org) (`gpg`), the free, open-source implementat
 
 | Quest | Badge | You'll learn |
 |---|---|---|
-| [1. Forge your key](quests/1-forge.md) | 🔨 Keysmith | key pairs, subkeys, fingerprints, passphrases, expiry |
+| [1. Forge your key](quests/1-forge.md) | 🔨 Keysmith | key pairs, subkeys, **post-quantum (Kyber) encryption keys**, fingerprints, passphrases, expiry |
 | [2. Insure it](quests/2-insure.md) | 🛟 Insured | revocation certificates, backups, restore drill |
 | [3. The handshake](quests/3-handshake.md) | 🤝 Trusted Hands | exporting/importing keys, **verifying fingerprints**, local signatures |
 | [4. Secret courier](quests/4-courier.md) | 📨 Secret Courier | encrypt + sign messages and files, decrypt + verify, the browser field kit |
@@ -43,7 +45,7 @@ flowchart LR
 
 ## Step 0: Install prerequisites (from a bare machine)
 
-You need **git**, **make**, **GnuPG 2.2 or newer**, and **a web browser** (any modern one, for the field kit page). `make prereqs` installs GnuPG and a passphrase prompt (pinentry). The optional S3 quest also needs the AWS CLI: `make prereqs WITH_AWS=1`, plus keys from your instructor.
+You need **git**, **make**, **GnuPG 2.5 or newer** (for post-quantum keys), and **a web browser** (any modern one, for the field kit page). `make prereqs` installs GnuPG 2.5 and a passphrase prompt (pinentry). Most Linux distros (including Ubuntu in WSL) still package GnuPG 2.4, so there `make prereqs` **builds 2.5 from source** into `/opt/gnupg-2.5` (about 5 minutes, your system's own libraries are left alone). The optional S3 quest also needs the AWS CLI: `make prereqs WITH_AWS=1`, plus keys from your instructor.
 
 <details><summary><b>🍎 macOS</b></summary>
 
@@ -51,7 +53,7 @@ You need **git**, **make**, **GnuPG 2.2 or newer**, and **a web browser** (any m
 xcode-select --install              # gives you git + make
 # Install Homebrew from https://brew.sh, then:
 git clone <repo-url> && cd gpg-from-scratch
-make prereqs                        # gnupg + pinentry-mac (a proper passphrase dialog)
+make prereqs                        # Homebrew gnupg (2.5.x) + pinentry-mac (a proper passphrase dialog)
 ```
 </details>
 
@@ -67,7 +69,8 @@ sudo apt-get update && sudo apt-get install -y git make
 git clone <repo-url> && cd gpg-from-scratch
 make prereqs
 ```
-(Prefer native Windows? [Gpg4win](https://gpg4win.org) gives you the same `gpg` command in PowerShell, but the `make` helpers here expect bash.)
+`make prereqs` builds GnuPG 2.5 inside Ubuntu (Ubuntu's own package is 2.4, without post-quantum support).
+(Prefer native Windows? [Gpg4win](https://gpg4win.org) 5.x includes GnuPG 2.5 and gives you `gpg` in PowerShell, but the `make` helpers here expect bash.)
 </details>
 
 <details><summary><b>🐧 Linux (Ubuntu/Debian/Fedora)</b></summary>
@@ -75,7 +78,7 @@ make prereqs
 ```bash
 sudo apt-get install -y git make     # or: sudo dnf install -y git make
 git clone <repo-url> && cd gpg-from-scratch
-make prereqs
+make prereqs                         # builds GnuPG 2.5 from source if your distro's gpg is older (needs sudo)
 ```
 </details>
 
@@ -91,7 +94,8 @@ export GPG_TTY=$(tty)
 
 ```bash
 make setup        # asks for your guild name (e.g. alice), the email for your key, and your vault folder
-make check        # ✅ gpg 2.x, settings OK
+make check        # ✅ gpg 2.5.x with post-quantum Kyber, settings OK
+gpg --version     # should say 2.5.x. If it still says 2.4, open a NEW terminal
 source .env       # puts $STUDENT and $STUDENT_EMAIL in your shell, so you can paste the quest commands as-is
 ```
 
@@ -140,6 +144,9 @@ Your key lives in `~/.gnupg`, **not** in this repo, so it stays after you delete
 | `gpg: decryption failed: No secret key` | That message wasn't encrypted to *your* key. Ask the sender to encrypt with `-r <your-email>` after importing your current key |
 | `WARNING: This key is not certified with a trusted signature!` | The signature is mathematically fine, but you haven't verified who owns the key. Exactly the point of Quest 6 |
 | `make verify-scroll` says the scroll hasn't arrived | The instructor hasn't sealed it yet. Pull the latest: `git pull` |
+| `make check`: *too old* / *built without Kyber* | You're on GnuPG 2.4 or older. Run `make prereqs`, open a **new** terminal, check `gpg --version` and `which gpg` (should be `/usr/local/bin/gpg` on Linux, or Homebrew's on macOS). Then `gpgconf --kill all` to restart the agent |
+| Your partner gets `Unusable public key` when encrypting to you | They're on GnuPG 2.4, which can't use post-quantum subkeys. They need 2.5+ (`make prereqs`) |
+| The browser field kit refuses your key | Expected: OpenPGP.js can't use Kyber keys yet (Quest 4.6) |
 | Forgot your passphrase | There's no recovery (that's the point). Revoke the key with your revocation certificate and make a new one |
 
 ## Instructors
@@ -158,5 +165,5 @@ scripts/              setup, checks, badges, S3 dead drop helper
 web/                  the field kit: encrypt.html, a single-file browser encryption page (+ its source and build script)
 out/                  your scratch folder for exported keys and messages (git-ignored)
 admin/                instructor console: Guild keys, sealing the scroll, S3 dead drop setup
-docs/                 concepts, cheat sheet, instructor guide
+docs/                 concepts, post-quantum notes + references, cheat sheet, instructor guide
 ```

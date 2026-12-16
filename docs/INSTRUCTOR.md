@@ -8,7 +8,7 @@ The lab works with **no cloud resources at all**. The S3 Dead Drop (Quest 7) is 
 
 | Needed for | What | How |
 |---|---|---|
-| Everything | **git**, **make**, **GnuPG 2.2+**, **bash** (macOS's built-in 3.2 is fine) | same as students: README *Step 0* (`make prereqs` from the repo root) |
+| Everything | **git**, **make**, **GnuPG 2.5+ with Kyber** (post-quantum), **bash** (macOS's built-in 3.2 is fine) | same as students: README *Step 0* (`make prereqs` from the repo root). On Linux this builds 2.5 from source; macOS Homebrew already ships 2.5 |
 | `make seal` (builds the reply page) | **python3** | macOS: comes with `xcode-select --install`. Ubuntu/WSL: `sudo apt-get install -y python3`. Fedora: `sudo dnf install -y python3` |
 | Optional S3 Dead Drop | **AWS CLI v2** + **your own admin credentials** (profile or SSO) allowed to manage S3 buckets and IAM users/policies/access keys | `make prereqs WITH_AWS=1`, then `aws configure sso` or `aws configure --profile <name>` |
 | Optional: upgrading OpenPGP.js | **npm** (Node.js) | only for `OPENPGP_VERSION=x.y.z web/build.sh`; the current version is already bundled |
@@ -62,6 +62,8 @@ Students send you messages encrypted in `scroll/write-to-the-guildmaster.html`. 
 
 ### Protect the Guild keys
 
+Each Guild key (real and impostor) is an Ed25519 primary with **two** encryption subkeys: a classic `cv25519` one, then a post-quantum `ky768_cv25519` one created last, so `gpg` 2.5 always encrypts to the Kyber one. The classic subkey exists only so the browser reply page (OpenPGP.js, no PQC support yet) can encrypt to the Guildmaster. Drop it if you don't use the reply page.
+
 The Guild keys have **no passphrase** so the scripts can run unattended. They exist only in `admin/.guild-gnupg/` (chmod 700, git-ignored). `make backup` writes a passphrase-encrypted tarball you can store elsewhere. If they leak, the worst case is someone forging a scroll. Run `make keys` in a fresh clone (after deleting `admin/.guild-gnupg/`) and re-seal.
 
 ## Step B (optional): the S3 Dead Drop (Quest 7)
@@ -108,7 +110,9 @@ During class: `make deaddrop-audit`. After class: `make deaddrop-teardown` (dele
 
 * **No passphrase prompt / `Inappropriate ioctl for device`:** `export GPG_TTY=$(tty)`. On macOS, `make prereqs` sets up pinentry-mac. In VS Code's terminal on WSL, pinentry-curses works once `GPG_TTY` is set.
 * **Students used a different email than `.env`:** `gpg --quick-add-uid <fpr> "Name <right@email>"`, or edit `.env`.
-* **GnuPG 2.2 (older Ubuntu/Debian):** works. Key type is option `(9) ECC and ECC`. Default expiry/algorithm prompts differ slightly.
+* **GnuPG 2.4 or older (every current Ubuntu, WSL):** no post-quantum support, so `make check` refuses. `make prereqs` builds 2.5 into `/opt/gnupg-2.5` and symlinks it into `/usr/local/bin`. Students must open a new terminal and `gpgconf --kill all`. Budget ~5 minutes of build time, or ask Linux/WSL students to run `make prereqs` before class.
+* **Everyone must be on 2.5+:** a 2.4 user can import a classmate's post-quantum key but gets `Unusable public key` when encrypting to it.
+* **Why post-quantum, and what isn't:** [`docs/POST-QUANTUM.md`](POST-QUANTUM.md), with references. Good debrief material.
 * **A student lost their passphrase:** perfect real-world moment. Import their revocation cert, show `[revoked]`, make a new key.
 
 ## Where to send students' welcome message

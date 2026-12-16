@@ -4,7 +4,7 @@
 
 * **PGP** ("Pretty Good Privacy") was the original 1991 program by Phil Zimmermann, now a commercial product.
 * **OpenPGP** is the open standard it became (RFC 4880, updated by RFC 9580 in 2024).
-* **GnuPG** (GNU Privacy Guard) is the free, open-source implementation of OpenPGP. Its command is `gpg`.
+* **GnuPG** (GNU Privacy Guard) is the free, open-source implementation of OpenPGP. Its command is `gpg`. This lab needs version 2.5+ (post-quantum).
 
 People say "PGP key", "GPG key" and "OpenPGP key" interchangeably.
 
@@ -27,7 +27,7 @@ A key is really a bundle:
 ```
 pub  ed25519  [SC]   primary key: your identity. Signs, and Certifies (signs keys)
 uid  Alice <alice@example.com>   a name/email, bound to the primary key by a self-signature
-sub  cv25519  [E]    encryption subkey: what people actually encrypt to
+sub  ky768_cv25519 [E]  encryption subkey: what people actually encrypt to (post-quantum Kyber + X25519)
 ```
 
 Subkeys can be added, expired and revoked without changing your identity. Professionals keep the primary key offline and only subkeys on their laptop (side quests).
@@ -69,6 +69,10 @@ That's why adding yourself as a recipient costs almost nothing, and why `gpg --l
 * **Metadata**: who the recipients are (key IDs), file sizes, timestamps, and for email the subject line and addresses.
 * **Anything after it's decrypted**: once your partner opens it, it's plaintext on their machine.
 * **A compromised endpoint**: malware on your laptop can read what you type, including your passphrase.
+
+## Post-quantum
+
+Quantum computers would break RSA and elliptic-curve crypto, and encrypted messages recorded today could be decrypted then ("harvest now, decrypt later"). GnuPG 2.5 adds **Kyber / ML-KEM** encryption subkeys, combined with a classic curve (`ky768_cv25519`). This lab uses them for all encryption. Signatures are still classic (Ed25519). Full story and references: [POST-QUANTUM.md](POST-QUANTUM.md).
 
 ## Armor
 

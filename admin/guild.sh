@@ -17,6 +17,7 @@ GH="$ADMIN/.guild-gnupg"
 ROLES="$GH/roles"
 SCROLLS="$ROOT/scroll"
 say() { printf '%s\n' "$*"; }
+gpg --version 2>/dev/null | grep -q Kyber || { printf '❌ %s\n' "The admin console needs GnuPG 2.5+ with Kyber (post-quantum). From the repo root: make prereqs" >&2; exit 1; }
 die() { printf '❌ %s\n' "$*" >&2; exit 1; }
 gpgg() { gpg --homedir "$GH" --batch "$@"; }
 
@@ -36,10 +37,17 @@ norm() { tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9'; }
 role() { [ -f "$ROLES" ] && awk -F= -v k="$1" '$1==k{print $2}' "$ROLES"; }
 pretty() { echo "$1" | sed -E 's/(.{4})/\1 /g; s/^((.{5}){5})/\1 /; s/ +$//'; }
 
-newkey() { # newkey -> prints fingerprint of a fresh, passphrase-less key with GUILDMASTER_UID
+newkey() { # newkey -> fingerprint of a fresh, passphrase-less Guild key:
+  #   Ed25519 primary (signing; GnuPG has no post-quantum signatures yet)
+  #   + classic cv25519 subkey (only so the browser reply page, OpenPGP.js, can encrypt to it)
+  #   + ky768_cv25519 post-quantum subkey, created LAST so gpg 2.5 always prefers it
   # --yes: the impostor deliberately reuses the exact same name and email
-  gpgg --yes --passphrase '' --status-fd 1 --quick-gen-key "$GUILDMASTER_UID" default default 1y 2>/dev/null |
-    awk '$2=="KEY_CREATED"{print $4}'
+  local f
+  f="$(gpgg --yes --passphrase '' --status-fd 1 --quick-gen-key "$GUILDMASTER_UID" default default 1y 2>/dev/null |
+    awk '$2=="KEY_CREATED"{print $4}')"
+  sleep 1
+  gpgg --passphrase '' --quick-add-key "$f" ky768_cv25519 encr 1y 2>/dev/null
+  echo "$f"
 }
 
 cmd_keys() {
@@ -122,7 +130,11 @@ cmd_seal() {
         fp="$(gpg --with-colons --show-keys "$f" 2>/dev/null | awk -F: '/^fpr/{print $10; exit}')"
         uid="$(gpg --with-colons --show-keys "$f" 2>/dev/null | awk -F: '/^uid/{print $10; exit}')"
         [ -n "$fp" ] || { say "   ⚠️  skipping $f (not a public key)"; continue; }
-        say "   $(pretty "$fp")  $uid"
+        if gpg --with-colons --show-keys "$f" 2>/dev/null | awk -F: '/^sub/ && $4==8 {k=1} END{exit !k}'; then
+          say "   $(pretty "$fp")  $uid"
+        else
+          say "   $(pretty "$fp")  $uid   ⚠️  no post-quantum (Kyber) subkey: this student's copy is classic-only"
+        fi
         recips+=(--recipient "$fp")
       done
       for x in "real:$(role real):$rf" "decoy:$(role impostor):$df"; do

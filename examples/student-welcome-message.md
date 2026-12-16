@@ -15,7 +15,8 @@ encrypted and signed messages with a partner, and break the Guildmaster's sealed
 **Before the session (10 minutes)**
 
 1. Get the code: `git clone <repo-url>` (or download the ZIP from the repo page), then `cd gpg-from-scratch`.
-2. Install GnuPG: `make prereqs` (Windows: set up WSL2 first; steps are in the README).
+2. Install GnuPG 2.5: `make prereqs` (Windows: set up WSL2 first; steps are in the README). We use post-quantum keys, which
+   need GnuPG 2.5+. On Linux/WSL this builds it from source (~5 minutes), so please do it **before** the session.
 3. Run `make setup`, then `make check`. You should see ✅.
 4. Decide which email you want on your key. A real one if you'd like to keep using it (e.g. for signed Git commits),
    a throwaway like `you@example.com` if it's just practice.

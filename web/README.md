@@ -2,6 +2,8 @@
 
 [`encrypt.html`](encrypt.html) is a **single, self-contained HTML file** that encrypts a message to any OpenPGP public key, right in the browser, and then helps you email the result.
 
+> ⚠️ **Classic encryption only.** OpenPGP.js 6.3.3 (the latest release, used here) doesn't support post-quantum Kyber / ML-KEM keys. It skips a `ky768_cv25519` subkey, so the page refuses keys whose only encryption subkey is post-quantum (like the ones students make in this lab), and explains why. Use it with classic keys, or with transition keys that also have a classic subkey (like the Guildmaster's). See [`docs/POST-QUANTUM.md`](../docs/POST-QUANTUM.md).
+
 1. Paste (or load) someone's **public key**. The page shows its fingerprint so you can check it with them.
 2. Type your message.
 3. **Encrypt**, then **Copy**, or click a link that opens a pre-filled email (your mail app via `mailto:`, Gmail, or Outlook).
@@ -42,7 +44,7 @@ This replaces the browser encryption in the old *meerkat* anonymous-tip page. Re
 | Hand-rolled 2005 OpenPGP code (haneWIN `PGencode.js`/`rsa.js`/`aes-enc.js`) | [OpenPGP.js](https://github.com/openpgpjs/openpgpjs) 6.x, actively maintained and audited |
 | Session key from `Math.random()` plus mouse timing: **predictable** | Browser's cryptographic RNG (`crypto.getRandomValues`, via OpenPGP.js) |
 | Symmetrically Encrypted Data packet (tag 9) with **no integrity check (MDC)**. Modern GnuPG refuses to decrypt it | Integrity-protected encryption (SEIPD), decrypts cleanly with GnuPG 2.2+ |
-| RSA / ElGamal keys only. **Can't encrypt to the Ed25519/Curve25519 keys GnuPG makes by default** | RSA and ECC (Curve25519, NIST, Brainpool) keys |
+| RSA / ElGamal keys only. **Can't encrypt to the Ed25519/Curve25519 keys GnuPG makes by default** | RSA and ECC (Curve25519, NIST, Brainpool) keys. Not post-quantum Kyber yet (an OpenPGP.js limitation) |
 | Fixed company key and server POST to an internal URL | Any key you paste (or one you bake in). No server: you send the email yourself |
 | jQuery, jQuery UI and other scripts loaded from CDNs | One file, no external scripts, CSP blocks all network access |
 | No fingerprint shown | Shows fingerprint, user IDs, algorithm, expiry; refuses private keys, expired/revoked keys and keys with no encryption subkey |

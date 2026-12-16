@@ -44,7 +44,7 @@
 <body>
 <main>
   <h1>🛡️ Encrypt a message</h1>
-  <p class="sub">Paste someone's <b>public</b> key and your message. Everything happens in this browser tab: nothing is uploaded, and this page has no network access at all. Then send the scrambled result by any email you like.</p>
+  <p class="sub">Classic (not post-quantum) encryption, see the note at the bottom. Paste someone's <b>public</b> key and your message. Everything happens in this browser tab: nothing is uploaded, and this page has no network access at all. Then send the scrambled result by any email you like.</p>
 
   <section>
     <h2><span class="n">1</span>Their public key</h2>
@@ -85,7 +85,7 @@
       Note: this message is <b>encrypted but not signed</b>. The recipient can read it, but can't prove it came from you.</p>
   </section>
 
-  <footer>Cipher Guild field kit · encryption by <a href="https://openpgpjs.org/" target="_blank" rel="noopener noreferrer">OpenPGP.js</a> __OPENPGP_VERSION__ (LGPL-3.0), bundled into this one file</footer>
+  <footer>⚠️ This page uses <b>classic</b> (non-post-quantum) encryption: X25519/RSA. For post-quantum (Kyber / ML-KEM) use GnuPG 2.5+.<br>Cipher Guild field kit · encryption by <a href="https://openpgpjs.org/" target="_blank" rel="noopener noreferrer">OpenPGP.js</a> __OPENPGP_VERSION__ (LGPL-3.0), bundled into this one file</footer>
 </main>
 
 <script>
@@ -133,7 +133,10 @@ async function readKey() {
     try {
       await k.getEncryptionKey();
     } catch (e) {
-      throw new Error("This key can't be used for encryption right now (it may be expired or revoked, or have no encryption subkey).<br><span class=hint>" + esc(e.message) + "</span>");
+      throw new Error("This page can't encrypt to this key." +
+        "<br><b>Post-quantum key?</b> If its encryption subkey is GnuPG 2.5's <code>ky768_cv25519</code> (Kyber / ML-KEM), that's why: " +
+        "OpenPGP.js, the library inside this page, does not support post-quantum keys yet, so it skips that subkey. Use <code>gpg</code> instead." +
+        "<br>Otherwise the key may be expired or revoked, or have no encryption subkey.<br><span class=hint>" + esc(e.message) + "</span>");
     }
     const uids = k.getUserIDs();
     let email = "";

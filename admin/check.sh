@@ -6,7 +6,8 @@ have() { command -v "$1" >/dev/null 2>&1; }
 need() { if have "$1"; then echo "✅ $1: $2"; else echo "❌ $1 missing: $3"; ok=0; fi; }
 want() { if have "$1"; then echo "✅ $1: $2"; else echo "➖ $1 not found (only needed for: $3)"; fi; }
 
-need gpg "$(gpg --version 2>/dev/null | head -1)" "install GnuPG 2.2+ (from the repo root: make prereqs)"
+need gpg "$(gpg --version 2>/dev/null | head -1)" "install GnuPG 2.5+ (from the repo root: make prereqs)"
+if have gpg && ! gpg --version | grep -q Kyber; then echo "❌ gpg has no Kyber (post-quantum) support: need GnuPG 2.5+. From the repo root: make prereqs"; ok=0; fi
 need git "$(git --version 2>/dev/null)" "install git"
 need python3 "$(python3 --version 2>/dev/null)" "needed by make seal to build the reply page (macOS: xcode-select --install; Ubuntu: sudo apt-get install -y python3)"
 want aws "$(aws --version 2>&1 | head -1)" "the optional S3 Dead Drop. From the repo root: make prereqs WITH_AWS=1"
