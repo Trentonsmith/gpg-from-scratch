@@ -4,12 +4,25 @@ Everything here runs from `admin/` (`cd admin && make help`). Admin keys live in
 
 The lab works with **no cloud resources at all**. The S3 Dead Drop (Quest 7) is an optional add-on.
 
+## Prerequisites (your machine)
+
+| Needed for | What | How |
+|---|---|---|
+| Everything | **git**, **make**, **GnuPG 2.2+**, **bash** (macOS's built-in 3.2 is fine) | same as students: README *Step 0* (`make prereqs` from the repo root) |
+| `make seal` (builds the reply page) | **python3** | macOS: comes with `xcode-select --install`. Ubuntu/WSL: `sudo apt-get install -y python3`. Fedora: `sudo dnf install -y python3` |
+| Optional S3 Dead Drop | **AWS CLI v2** + **your own admin credentials** (profile or SSO) allowed to manage S3 buckets and IAM users/policies/access keys | `make prereqs WITH_AWS=1`, then `aws configure sso` or `aws configure --profile <name>` |
+| Optional: upgrading OpenPGP.js | **npm** (Node.js) | only for `OPENPGP_VERSION=x.y.z web/build.sh`; the current version is already bundled |
+| Testing the field kit | any modern browser (Chrome, Edge, Firefox, Safari) | |
+
+`cd admin && make check` verifies all of this.
+
 ## Step A: seal the Guildmaster's scroll (required, ≈5 minutes)
 
 Until you do this, the repo has 🚧 **ADMIN PLACEHOLDER** markers in `README.md`, `guild.conf` and `scroll/README.md`, and Quest 6 tells students the scroll hasn't arrived.
 
 ```bash
 cd admin
+make check            # gpg, git, python3 present? (aws/npm only for the extras)
 make setup            # admin/.env: the Guildmaster's name/email, seal mode (optional, defaults are fine)
 make keys             # creates the REAL Guildmaster key + an IMPOSTOR key with the identical name/email
                       # → scroll/guildmaster-keys.asc (both public keys, shuffled), prints the real fingerprint

@@ -2,17 +2,20 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help setup keys seal preview fpr reset backup page read \
+.PHONY: help setup check keys seal preview fpr reset backup page read \
         deaddrop-bucket deaddrop-policy deaddrop-student deaddrop-audit deaddrop-teardown
 
 help: ## Show this help
 	@echo ""; echo "  🧙 Guildmaster console"; echo ""
 	@awk 'BEGIN{FS=":.*## "} /^[a-zA-Z0-9_-]+:.*## /{printf "  \033[36m%-20s\033[0m %s\n",$$1,$$2}' $(MAKEFILE_LIST)
-	@echo ""; echo "  Usual order: make setup → make keys → edit scroll.txt → make seal → make preview → git commit + push"; echo ""
+	@echo ""; echo "  Usual order: make setup → make check → make keys → edit scroll.txt → make seal → make preview → git commit + push"; echo ""
 
 ## ---- Step A: the Guildmaster's scroll (required) ---------------------------------
 setup: ## Create admin/.env from .env.sample (Guildmaster name, seal mode)
 	@if [ -f .env ]; then echo "ℹ️  admin/.env exists"; else cp .env.sample .env && chmod 600 .env && echo "📄 Created admin/.env, edit it if you like"; fi
+
+check: ## Check this machine has gpg, git, python3 (and aws/npm for the optional extras)
+	@set -a; [ -f .env ] && . ./.env; set +a; bash check.sh
 
 keys: ## Create the real + impostor Guildmaster keys and publish scroll/guildmaster-keys.asc
 	@bash guild.sh keys

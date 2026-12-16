@@ -43,7 +43,7 @@ flowchart LR
 
 ## Step 0: Install prerequisites (from a bare machine)
 
-You need **git**, **make** and **GnuPG 2.2 or newer**. `make prereqs` installs GnuPG and a passphrase prompt (pinentry).
+You need **git**, **make**, **GnuPG 2.2 or newer**, and **a web browser** (any modern one, for the field kit page). `make prereqs` installs GnuPG and a passphrase prompt (pinentry). The optional S3 quest also needs the AWS CLI: `make prereqs WITH_AWS=1`, plus keys from your instructor.
 
 <details><summary><b>🍎 macOS</b></summary>
 
