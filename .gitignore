@@ -1,0 +1,20 @@
+# Your personal settings (and AWS keys if you do the S3 quest)
+.env
+.env.*
+!.env.sample
+*.env
+admin/out/
+admin/.env
+!admin/.env.sample
+
+# NEVER commit private keys or backups. Your vault lives outside the repo for a reason.
+*secret*.asc
+*.key
+.gnupg/
+admin/.guild-gnupg/
+admin/*.tar.gpg
+
+# Local progress and scratch
+.quest/
+out/*
+!out/.gitkeep

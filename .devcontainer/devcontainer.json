@@ -1,0 +1,8 @@
+{
+  "name": "gpg-from-scratch",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/aws-cli:1": {}
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y gnupg pinentry-curses make && echo 'export GPG_TTY=$(tty)' >> ~/.bashrc"
+}

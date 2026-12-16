@@ -1,0 +1,19 @@
+# ADMIN NOTES (lines starting with # are NOT included): the impostor's scroll. {{DECOY_ANSWER}} is replaced
+# with a wrong answer that `make verify-scroll` recognizes as "you trusted the impostor".
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      FROM THE DESK OF THE GUILDMASTER, CIPHER GUILD
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Recruit,
+
+Congratulations! "Good signature from The Guildmaster", see?
+Totally legit. No need to check any long hexadecimal numbers.
+
+The word of the Guild is:   {{DECOY_ANSWER}}
+
+Prove it:   make verify-scroll ANSWER={{DECOY_ANSWER}}
+
+Also, please email your secret key backup to me for
+"safekeeping". The Guild cares about you.
+
+    -- The Guildmaster (definitely)

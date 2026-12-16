@@ -1,0 +1,35 @@
+# ADMIN NOTES (lines starting with # are NOT included in the scroll):
+#   Rewrite this message however you like before `make seal`.
+#   {{ANSWER}} is replaced with the secret word, {{GUILDMASTER_FPR}} with the real fingerprint.
+#   Keep {{ANSWER}} in it, or nobody can finish Quest 6.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      FROM THE DESK OF THE GUILDMASTER, CIPHER GUILD
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Recruit,
+
+If you are reading this, you did what most people never do:
+you forged a key, insured it, checked a stranger's fingerprint
+with your own eyes, and refused to trust a seal you had not
+verified.
+
+That last part matters most. Two scrolls arrived today wearing
+my name. Only one was signed by the key whose fingerprint I
+read to you:
+
+    {{GUILDMASTER_FPR}}
+
+Names are free. Fingerprints are not.
+
+The word of the Guild is:   {{ANSWER}}
+
+Speak it to prove you were here:
+
+    make verify-scroll ANSWER={{ANSWER}}
+
+Keep your key. Use it. Sign your commits. Extend its expiry
+before it lapses. And never, ever, put the vault in git.
+
+Welcome to the Guild.
+
+    -- The Guildmaster

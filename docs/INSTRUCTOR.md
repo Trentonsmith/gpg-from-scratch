@@ -1,0 +1,94 @@
+# Instructor guide
+
+Everything here runs from `admin/` (`cd admin && make help`). Admin keys live in `admin/.guild-gnupg/`, a separate, git-ignored keyring. Nothing touches your personal `~/.gnupg`.
+
+The lab works with **no cloud resources at all**. The S3 Dead Drop (Quest 7) is an optional add-on.
+
+## Step A: seal the Guildmaster's scroll (required, ≈5 minutes)
+
+Until you do this, the repo has 🚧 **ADMIN PLACEHOLDER** markers in `README.md`, `guild.conf` and `scroll/README.md`, and Quest 6 tells students the scroll hasn't arrived.
+
+```bash
+cd admin
+make setup            # admin/.env: the Guildmaster's name/email, seal mode (optional, defaults are fine)
+make keys             # creates the REAL Guildmaster key + an IMPOSTOR key with the identical name/email
+                      # → scroll/guildmaster-keys.asc (both public keys, shuffled), prints the real fingerprint
+$EDITOR scroll.txt    # your message to the class (keep {{ANSWER}} in it). decoy.txt is the impostor's
+make seal             # encrypts + signs both scrolls → scroll/scroll-a.asc, scroll/scroll-b.asc (random which is real)
+                      # fills in guild.conf (fingerprints, runes, answer hashes) and the README's finish line
+make preview          # decrypts both, so you can see what students will see
+cd .. && git add -A scroll guild.conf README.md && git commit -m "Seal the Guildmaster's scroll" && git push
+```
+
+**Before class, write down the real fingerprint** (`make fpr`) and put it on a slide or read it aloud at the start of Quest 6. The lesson lands best when students compare the key file against *your voice*, not just the README.
+
+### Two seal modes
+
+| | `MODE=runes` (default) | `MODE=roster` |
+|---|---|---|
+| How students open it | passphrase = the 5 rune fragments earned in Quests 1–5, joined with `-` | their own private key |
+| When you seal | any time before class | **during** class, after collecting keys |
+| What it teaches | quest progression; "a secret in a public repo isn't secret" (the runes are in `guild.conf`) | real multi-recipient public-key encryption |
+
+**Roster mode:** have students send you `out/<name>.pub.asc` (or put them in the S3 bucket's `keys/`), drop them in `roster/` at the repo root (or set `ROSTER=`), then `make seal MODE=roster` and push. `make seal` prints every fingerprint it encrypts to: spot-check a few with their owners, which is a nice live demo of the habit you're teaching. Re-run `make seal MODE=roster` for latecomers (it re-encrypts to everyone in `roster/`).
+
+### Changing your mind
+
+* `make seal` again: new runes, new answers, re-randomized a/b. Students must `git pull`.
+* `make reset`: back to placeholders (keeps the keys).
+* Fixed answers: set `ANSWER=` / `DECOY_ANSWER=` in `admin/.env`.
+
+### Protect the Guild keys
+
+The Guild keys have **no passphrase** so the scripts can run unattended. They exist only in `admin/.guild-gnupg/` (chmod 700, git-ignored). `make backup` writes a passphrase-encrypted tarball you can store elsewhere. If they leak, the worst case is someone forging a scroll. Run `make keys` in a fresh clone (after deleting `admin/.guild-gnupg/`) and re-seal.
+
+## Step B (optional): the S3 Dead Drop (Quest 7)
+
+A single **private** S3 bucket that every student can *read entirely* but write only narrowly. The teaching point is that encryption, not access control, keeps the drops private.
+
+Use your own admin AWS login (profile/SSO). In `admin/.env` set `AWS_PROFILE`, `AWS_DEFAULT_REGION`, `DEADDROP_BUCKET` (globally unique) and `EXPIRES_HOURS`, then:
+
+```bash
+cd admin
+make deaddrop-bucket                         # private bucket, public access blocked, objects expire after 7 days
+make deaddrop-policy                         # ONE shared IAM policy, hard-expires after EXPIRES_HOURS
+make deaddrop-student STUDENTS="alice bob"   # one IAM user + access key each → admin/out/<name>.env
+```
+
+Send each student their `admin/out/<name>.env` **privately** (DM, not a shared channel). They append it to their `.env` (Quest 7.1).
+
+| Students can | Students can't |
+|---|---|
+| list + read every object in the bucket | read any other bucket, or anything outside S3 |
+| write `keys/<their-name>.pub.asc` (enforced by `${aws:PrincipalTag/Student}`) | write someone else's `keys/` file |
+| write anything under `drop/` | delete objects, change bucket settings |
+| | do anything after `EXPIRES_HOURS` (explicit Deny) |
+
+Deliberate trade-off: anyone can write under `drop/<anyone>/`, so a student *could* plant a fake drop "from" someone. Unsigned or unverified drops fail `make verify-courier`. That's a teaching moment, not a bug.
+
+During class: `make deaddrop-audit`. After class: `make deaddrop-teardown` (deletes the users, policy and bucket; asks for `yes`).
+
+> ⚠️ The AWS scripts were written against AWS's documented APIs and IAM policy syntax but **have not been run against a live account**. Do a dry run with a `test` student first: `make deaddrop-student STUDENTS=test`, then in a clone run `make drop-key drop-keys`, send yourself a drop, `make drop-inbox`.
+
+## Running the session (≈2 hours)
+
+| Time | What |
+|---|---|
+| 0:00 | Story + the two rules (encrypt to their public key, sign with your private key; names are free, fingerprints aren't). Pair students up |
+| 0:10 | Step 0–1, Quest 1 (forge). Walk the room for pinentry / `GPG_TTY` issues |
+| 0:30 | Quest 2 (insure). Insist on the fire drill |
+| 0:45 | Quest 3 (handshake). Make the fingerprint ceremony audible and a bit theatrical |
+| 1:00 | Quests 4–5 (courier, notary) |
+| 1:30 | **Announce the real Guildmaster fingerprint.** Quest 6 |
+| 1:45 | Debrief: who fell for the impostor? Optional Quest 7 / side quests (Git signing is the most useful take-home) |
+
+## Common issues
+
+* **No passphrase prompt / `Inappropriate ioctl for device`:** `export GPG_TTY=$(tty)`. On macOS, `make prereqs` sets up pinentry-mac. In VS Code's terminal on WSL, pinentry-curses works once `GPG_TTY` is set.
+* **Students used a different email than `.env`:** `gpg --quick-add-uid <fpr> "Name <right@email>"`, or edit `.env`.
+* **GnuPG 2.2 (older Ubuntu/Debian):** works. Key type is option `(9) ECC and ECC`. Default expiry/algorithm prompts differ slightly.
+* **A student lost their passphrase:** perfect real-world moment. Import their revocation cert, show `[revoked]`, make a new key.
+
+## Where to send students' welcome message
+
+See [`examples/student-welcome-message.md`](../examples/student-welcome-message.md).
