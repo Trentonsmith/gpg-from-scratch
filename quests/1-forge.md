@@ -30,6 +30,7 @@ Copy the 40-character fingerprint it prints (or run `make whoami`).
 
 **Strike 2: your post-quantum encryption subkey:**
 
+replace <YOUR-FINGERPRINT> with the The 40 character fingerprint (a few lines up and a lot of All-caps characters and numbers)
 ```bash
 gpg --quick-add-key <YOUR-FINGERPRINT> ky768_cv25519 encr 2y
 ```
