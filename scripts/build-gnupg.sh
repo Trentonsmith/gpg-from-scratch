@@ -60,6 +60,22 @@ for b in gpg gpgv gpgconf gpg-agent gpg-connect-agent gpgsm gpgtar dirmngr; do
 done
 find "$SRC" -type f -delete; find "$SRC" -depth -type d -empty -delete
 
+# The new gpg-agent looks for pinentry (the passphrase prompt) in its own prefix, $PREFIX/bin/pinentry,
+# which we don't build. Point that path at the distro's pinentry, else key operations fail with "No pinentry".
+if [ ! -e "$PREFIX/bin/pinentry" ]; then
+  for p in /usr/bin/pinentry /usr/bin/pinentry-curses; do
+    [ -x "$p" ] && { $SUDO ln -sf "$p" "$PREFIX/bin/pinentry"; break; }
+  done
+fi
+
+# Ubuntu/Debian's gpg 2.4 ships systemd user sockets that hold the agent's socket and start
+# /usr/bin/gpg-agent (2.4, no Kyber) whenever anything connects, so killing the agent isn't enough.
+# Mask them so the new gpg starts its own 2.5 agent. (Undo: systemctl --user unmask <same units>)
+if command -v systemctl >/dev/null && systemctl --user show-environment >/dev/null 2>&1; then
+  systemctl --user mask --now gpg-agent.socket gpg-agent-extra.socket gpg-agent-browser.socket \
+    gpg-agent-ssh.socket gpg-agent.service >/dev/null 2>&1 || true
+fi
+
 # Stop any old 2.4 agent so the new one starts on next use
 gpgconf --kill all 2>/dev/null || true
 hash -r
