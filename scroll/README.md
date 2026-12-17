@@ -1,10 +1,11 @@
 # 📜 The Guildmaster's scrolls
 
-> 🚧 **ADMIN PLACEHOLDER** 🚧
-> The Guildmaster hasn't sealed the scrolls yet. When they do, this folder will hold:
->
-> * `guildmaster-keys.asc`: public keys claiming to be the Guildmaster
-> * `scroll-a.asc` and `scroll-b.asc`: two sealed scrolls. Only one is genuine.
-> * `write-to-the-guildmaster.html`: a browser page for sending the Guildmaster an encrypted reply
->
-> Admins: see [docs/INSTRUCTOR.md](../docs/INSTRUCTOR.md) (`cd admin && make keys seal`).
+Two sealed scrolls arrived. Both claim to be from **The Guildmaster**. Only one of them is.
+
+| File | What it is |
+|---|---|
+| `guildmaster-keys.asc` | two public keys, both named "The Guildmaster &lt;guildmaster@cipher-guild.example&gt;" |
+| `scroll-a.asc` | a sealed scroll |
+| `scroll-b.asc` | another sealed scroll |
+
+Sealed on 2026-12-17 in **runes** mode. Instructions: [Quest 6](../quests/6-scroll.md).

@@ -117,7 +117,11 @@ make help         # every command
 ## 📜 The finish line
 
 <!-- GUILDMASTER-FPR-START -->
-> 🚧 **ADMIN PLACEHOLDER** 🚧 The Guildmaster has not published a fingerprint yet. Your instructor will announce it in class.
+**The real Guildmaster's fingerprint** (your instructor will also read it out loud; trust that over this file):
+
+```
+C7CA 4F59 3E2A BD61 DE94  1C8F 591D 55CC 76C7 4D6F
+```
 <!-- GUILDMASTER-FPR-END -->
 
 Quest 6 ends with:
