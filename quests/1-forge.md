@@ -75,7 +75,7 @@ gpg --fingerprint $STUDENT_EMAIL
 make whoami
 ```
 
-## 1.4 Where did it go?
+## 1.4 Where are the private keys?
 
 ```bash
 ls ~/.gnupg
@@ -86,7 +86,7 @@ ls ~/.gnupg/openpgp-revocs.d       # 👀 GnuPG already made you an emergency re
 Your key lives in `~/.gnupg`, **not** in this repo. Good: git can never accidentally publish it.
 
 ## 🏁 Check
-
+run this command to check your work and get your badge!
 ```bash
 make verify-forge
 ```
