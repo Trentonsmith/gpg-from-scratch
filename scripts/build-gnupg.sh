@@ -21,13 +21,13 @@ SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
 say "🔧 Building GnuPG 2.5 into $PREFIX (symlinks in $BIN_LINKS)"
 if command -v apt-get >/dev/null; then
   $SUDO apt-get update -y -q
-  $SUDO apt-get install -y -q build-essential git autoconf automake libtool gettext pkg-config \
+  $SUDO apt-get install -y -q build-essential git autoconf automake libtool gettext pkg-config bison \
     zlib1g-dev libbz2-dev libsqlite3-dev libreadline-dev pinentry-curses
 elif command -v dnf >/dev/null; then
-  $SUDO dnf install -y gcc make git autoconf automake libtool gettext-devel pkgconf-pkg-config \
+  $SUDO dnf install -y gcc make git autoconf automake libtool gettext-devel pkgconf-pkg-config bison \
     zlib-devel bzip2-devel sqlite-devel readline-devel pinentry
 else
-  say "Install a C compiler, git, autoconf, automake, libtool, gettext, zlib/bzip2/sqlite/readline headers, then re-run."
+  say "Install a C compiler, git, autoconf, automake, libtool, gettext, bison (yacc), zlib/bzip2/sqlite/readline headers, then re-run."
 fi
 
 SRC="$(mktemp -d)"
