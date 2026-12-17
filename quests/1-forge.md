@@ -7,9 +7,7 @@
 ## 1.1 Look before you forge
 
 ```bash
-source .env                # $STUDENT and $STUDENT_EMAIL, from make setup
-gpg --version              # 2.2 or newer
-gpg --list-secret-keys     # probably empty. That's about to change
+gpg --list-secret-keys     # will output nothing. That's about to change when we add keys...
 ```
 
 ## 1.2 Forge it (post-quantum!) ⚛️
