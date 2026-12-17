@@ -92,6 +92,7 @@ export GPG_TTY=$(tty)
 
 ## Step 1: Join the Guild (`.env`)
 
+Run these one at a time:
 ```bash
 make setup        # asks for your guild name (e.g. alice), the email for your key, and your vault folder
 make check        # ✅ gpg 2.5.x with post-quantum Kyber, settings OK
