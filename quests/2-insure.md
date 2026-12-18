@@ -34,6 +34,8 @@ cat $VAULT/revoke-$STUDENT.asc
 
 ```bash
 gpg --armor --export-secret-keys --output $VAULT/secret-$STUDENT.asc $STUDENT_EMAIL
+# NEVER PRINT YOUR PRIVATE KEY IN THE REAL WORLD, however, for this learning session, run the command below to see what your private key is
+cat $VAULT/secret-$STUDENT.asc
 ```
 
 This is your private key, **still locked with your passphrase**. `--armor` makes it printable text instead of binary.
