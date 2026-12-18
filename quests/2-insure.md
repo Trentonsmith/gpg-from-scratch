@@ -52,13 +52,13 @@ export DRILL=$(mktemp -d) #makes a random tmp file
 
 gpg --homedir $DRILL --import $VAULT/secret-$STUDENT.asc     # let's get our certificate copied into the tmp folder
 
-gpg --homedir $DRILL --list-secret-keys                                  # same fingerprint as before? If so, nice!!!
+gpg --homedir $DRILL --list-secret-keys                      # same fingerprint as before? If so, nice!!!
 
 gpg --homedir $DRILL --import $VAULT/revoke-$STUDENT.asc     # import the revocation certificate 
 
 
-gpg --homedir $DRILL --list-secret-keys                                         # same command as before, but something's different now that we revoked...
-gpgconf --homedir $DRILL --kill gpg-agent && rm -r $DRILL                # end the drill
+gpg --homedir $DRILL --list-secret-keys                      # same command as before, but something's different now that we revoked...
+gpgconf --homedir $DRILL --kill gpg-agent && rm -r $DRILL    # end the drill
 ```
 
 Your real key is untouched: `gpg --list-keys $STUDENT_EMAIL` shows no `[revoked]`.
