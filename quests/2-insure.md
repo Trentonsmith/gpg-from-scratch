@@ -47,11 +47,17 @@ This is your private key, **still locked with your passphrase**. `--armor` makes
 A backup you've never restored is a hope, not a backup. Restore it into a **throwaway** GnuPG home so your real keyring isn't touched:
 
 ```bash
-export DRILL=$(mktemp -d)
-gpg --homedir $DRILL --import $VAULT/secret-$STUDENT.asc     # asks for your passphrase
-gpg --homedir $DRILL --list-secret-keys                                  # same fingerprint? 🎉
-gpg --homedir $DRILL --import $VAULT/revoke-$STUDENT.asc     # pull the emergency brake... in the drill
-gpg --homedir $DRILL --list-keys                                         # [revoked]. That's what the world would see
+
+export DRILL=$(mktemp -d) #makes a random tmp file
+
+gpg --homedir $DRILL --import $VAULT/secret-$STUDENT.asc     # let's get our certificate copied into the tmp folder
+
+gpg --homedir $DRILL --list-secret-keys                                  # same fingerprint as before? If so, nice!!!
+
+gpg --homedir $DRILL --import $VAULT/revoke-$STUDENT.asc     # import the revocation certificate 
+
+
+gpg --homedir $DRILL --list-secret-keys                                         # same command as before, but something's different now that we revoked...
 gpgconf --homedir $DRILL --kill gpg-agent && rm -r $DRILL                # end the drill
 ```
 
